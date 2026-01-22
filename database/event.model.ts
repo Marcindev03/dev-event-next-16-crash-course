@@ -232,9 +232,8 @@ function normalizeTime(timeString: string): string {
  * - Normalizes the date to ISO format
  * - Normalizes the time to HH:MM format
  */
-EventSchema.pre('save', function (next) {
+EventSchema.pre('save', async function () {
   const event = this as IEvent;
-  const callback = next as (err?: Error) => void;
   
   // Generate slug only if title changed or slug doesn't exist
   if (event.isModified('title') || !event.slug) {
@@ -243,27 +242,15 @@ EventSchema.pre('save', function (next) {
   
   // Normalize date to ISO format
   if (event.isModified('date')) {
-    try {
-      event.date = normalizeDate(event.date);
-    } catch (error) {
-      return callback(error as Error);
-    }
+    event.date = normalizeDate(event.date);
   }
   
   // Normalize time to consistent format
   if (event.isModified('time')) {
-    try {
-      event.time = normalizeTime(event.time);
-    } catch (error) {
-      return callback(error as Error);
-    }
+    event.time = normalizeTime(event.time);
   }
-  
-  callback();
 });
 
-// Create unique index on slug for fast lookups and uniqueness enforcement
-EventSchema.index({ slug: 1 }, { unique: true });
 
 /**
  * Mongoose model for Event documents.

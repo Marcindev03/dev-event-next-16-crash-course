@@ -56,23 +56,16 @@ const BookingSchema = new Schema<IBooking>(
  * Verifies that the referenced eventId corresponds to an existing Event.
  * Throws an error if the event does not exist.
  */
-BookingSchema.pre('save', async function (next) {
+BookingSchema.pre('save', async function () {
   const booking = this as IBooking;
-  const callback = next as (err?: Error) => void;
   
   // Only validate if eventId is being set or modified
   if (booking.isModified('eventId')) {
-    try {
-      const event = await Event.findById(booking.eventId);
-      if (!event) {
-        return callback(new Error(`Event with ID ${booking.eventId} does not exist`));
-      }
-    } catch (error) {
-      return callback(error as Error);
+    const event = await Event.findById(booking.eventId);
+    if (!event) {
+      throw new Error(`Event with ID ${booking.eventId} does not exist`);
     }
   }
-  
-  callback();
 });
 
 // Create indexes for faster queries
